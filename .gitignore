@@ -6,3 +6,5 @@ dist/
 Extracted/
 mod-workspace/
 backups/
+.lego-launcher/
+

@@ -175,17 +175,37 @@
           </div>`;
       }
 
+      async function loadSettings() {
+        const res = await fetch('/api/settings');
+        if (!res.ok) throw new Error('Failed to load settings');
+        return await res.json();
+      }
+
+      async function saveSettingsFromForm() {
+        const body = {
+          redirectOwnedToInstall: document.getElementById('set-redirect').checked,
+          blockUnverifiedIds: document.getElementById('set-block-unverified').checked,
+          showUnknownAsLocate: document.getElementById('set-unknown-locate').checked
+        };
+        const res = await fetch('/api/settings', { method:'PUT', headers:{'content-type':'application/json'}, body: JSON.stringify(body) });
+        if (!res.ok) throw new Error('Failed to save settings');
+        const data = await res.json();
+        document.getElementById('settings-status').textContent = 'Saved.';
+        return data;
+      }
+
       function renderSettings(payload) {
         return `
           <h2 class="section-title">Settings (shared panel)</h2>
           <div class="split">
             <div class="card">
-              <div class="meta">Global defaults (prototype)</div>
-              <label><input type="checkbox" checked disabled> Use platform integrations for detection (Steam/Epic/Xbox)</label><br><br>
-              <label><input type="checkbox" checked disabled> Redirect owned-but-not-installed games to platform install flow</label><br><br>
-              <label><input type="checkbox" checked disabled> Block fake redirects for unverified platform IDs</label><br><br>
-              <label><input type="checkbox" checked disabled> Prefer installed copy when multiple platforms are detected</label>
-              <small>These are enforced by the prototype core and covered by automated tests.</small>
+              <div class="meta">Global defaults</div>
+              <label><input type="checkbox" id="set-redirect"> Redirect owned-but-not-installed games to platform install flow</label><br><br>
+              <label><input type="checkbox" id="set-block-unverified"> Block fake redirects for unverified platform IDs</label><br><br>
+              <label><input type="checkbox" id="set-unknown-locate"> Show unknown ownership as locate/store fallback</label><br><br>
+              <div class="actions"><button class="btn primary" id="btn-save-settings">Save settings</button></div>
+              <small id="settings-status">Loading settings…</small>
+              <small>Core safety rule is enforced: platform detection/redirects only; no DRM bypass.</small>
             </div>
             <div class="card">
               <div class="meta">Validation</div>
@@ -228,6 +248,17 @@
         if (moddedBtn) moddedBtn.onclick = () => {
           document.getElementById('mod-status').textContent = 'Modded launch requires a game-specific adapter and verified reimport/override support.';
         };
+        const saveBtn = document.getElementById('btn-save-settings');
+        if (saveBtn) saveBtn.onclick = async () => {
+          try { await saveSettingsFromForm(); } catch (e) { document.getElementById('settings-status').textContent = e.message; }
+        };
+        loadSettings().then(data => {
+          const s = data.settings || {};
+          const r = document.getElementById('set-redirect'); if (r) r.checked = !!s.redirectOwnedToInstall;
+          const b = document.getElementById('set-block-unverified'); if (b) b.checked = !!s.blockUnverifiedIds;
+          const u = document.getElementById('set-unknown-locate'); if (u) u.checked = !!s.showUnknownAsLocate;
+          const st = document.getElementById('settings-status'); if (st) st.textContent = 'Loaded from ' + (data.path || 'config');
+        }).catch(e => { const st = document.getElementById('settings-status'); if (st) st.textContent = 'Settings unavailable: ' + e.message; });
       }
 
       async function main() {

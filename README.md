@@ -1,62 +1,65 @@
-# LEGO Unified Launcher (Prototype)
+# LEGO Unified Launcher
 
-Prototype for a single launcher that brings TT Games LEGO titles together under one library, one profile system, and one shared control panel.
+Unified desktop-style launcher (local web UI + Node core) for TT Games LEGO titles. It brings supported games into one library with platform-aware detection, shared settings foundations, character tracking foundations, and mod workflow planning.
 
-## Key product note
+> Status: **active development** (moved out of prototype). Core detection/UI are working and tested; platform coverage and game adapters are being expanded.
 
-**Game detection must be driven by Steam, Epic, and Xbox integrations.**
+## Key product rule
 
-- The launcher should detect whether a supported LEGO game is in the user's Steam/Epic/Xbox library.
-- If the game is owned but not installed, the launcher should show its status and **redirect the user to install it** through the appropriate platform (Steam/Epic/Xbox).
-- If the game is not owned, the launcher should show it as unavailable/not owned and offer the official store/platform page.
-- The launcher should not bypass platform ownership, DRM, or authentication. It only detects, deep-links, and launches through official platform flows.
+**Game detection is driven by Steam, Epic, and Xbox integrations.**
 
-## Prototype scope
+- Detect whether a supported LEGO game is in the user's Steam/Epic/Xbox library.
+- If the game is **owned but not installed**, show status and **redirect the user to install it** through the appropriate platform (Steam/Epic/Xbox).
+- If the game is installed, provide the platform launch action.
+- If ownership/install state cannot be confirmed, show a safe store/locate fallback.
+- Do **not** bypass platform ownership, DRM, or authentication.
+- Do **not** emit fake install/launch redirects for unverified platform IDs.
 
-This prototype focuses on the foundation:
+## Features (current)
 
-- Unified game manifest/registry for TT Games LEGO titles
-- Platform integration interfaces (Steam/Epic/Xbox)
-- Detection result model (`owned`, `installed`, `not-installed`, `not-owned`, `unknown`)
-- Install/launch redirection targets
-- Shared settings/profile concept
-- Character catalog concept (cross-game tracking, not cross-game unlocking)
-- Mod integration concept (QuickBMS/TTGames script workflow managed by per-game adapters)
+- Unified game registry/manifest for supported TT Games LEGO titles
+- Steam local detection (registry + `libraryfolders.vdf` + `appmanifest_*.acf`)
+- Epic local manifest detection (`.item` manifests)
+- Xbox integration scaffold with safe fallback (unverified IDs blocked)
+- Normalized states: `installed`, `owned-not-installed`, `not-owned`, `unknown`
+- Deterministic primary-action selection across platforms
+- Local web interface: Library / Characters / Mods / Settings
+- API-backed UI (`/api/health`, `/api/detect`)
+- Automated tests for parsing, detection, conflict resolution, validation, and UI server
 
-## What this is not
+## Run
 
-- Not a game unlocker
-- Not a DRM bypass
-- Not a redistribution of game files/assets
-- Not a universal mod format for every LEGO title
-
-## Planned architecture
-
-```text
-UI (library / characters / mods / settings)
-  -> Launcher core
-     -> Game registry
-     -> Platform integrations (Steam, Epic, Xbox)
-     -> Save/profile manager
-     -> Mod manager (QuickBMS adapter workflow)
-     -> Per-game adapters
+```bash
+npm install
+npm test
+npm run detect   # CLI detection output
+npm run dev      # local UI at http://127.0.0.1:4173
 ```
 
-## Detection flow
+## Development
 
-```text
-Scan platform libraries
-  -> Match known TT Games LEGO app IDs / product IDs
-  -> Return status per game
-      - installed: enable Play
-      - owned but not installed: enable Install (redirect to platform)
-      - not owned: enable Store page
-      - unknown: allow manual locate
+```bash
+npm run check    # typecheck
+npm run build    # compile TS + copy UI assets
+npm test         # build + node --test
 ```
 
-## Mod workflow note
+Project layout:
 
-For titles that require extraction, the launcher should orchestrate user-provided QuickBMS + TT Games `.bms` scripts:
+```text
+src/
+  core/          # types, registry, validation, selection, VDF parsing
+  integrations/  # Steam/Epic/Xbox detection adapters
+  ui/            # local server + web interface
+  demo/          # CLI detection entry
+  tests/         # automated tests (node:test)
+scripts/         # build helpers
+docs/            # architecture notes
+```
+
+## Mod workflow (planned/in progress)
+
+For titles that require extraction, adapters will orchestrate user-provided QuickBMS + TT Games `.bms` scripts:
 
 1. Detect game/version.
 2. Extract to a separate mod workspace (never overwrite originals by default).
@@ -64,25 +67,9 @@ For titles that require extraction, the launcher should orchestrate user-provide
 4. Reimport/build modded copy only when the game adapter supports it safely.
 5. Launch vanilla or modded profile.
 
-## Run the prototype
+## Safety/legal
 
-```bash
-npm install
-npm test
-npm run demo:detect   # CLI detection output
-npm run start         # launch local UI (http://127.0.0.1:4173)
-```
-
-`npm run demo:detect` scans local Steam/Epic/Xbox signals and prints a normalized action per game:
-- `Play` when installed
-- `Install` (platform redirect) when owned but not installed
-- `Open Store` / manual locate fallback when not owned or unknown
-
-`npm run start` serves a local interface (Library / Characters / Mods / Settings) backed by the same detection core (`/api/detect`).
-
-## Next steps
-
-- Add Steam API enrichment for owned-but-not-installed detection when local manifests are insufficient.
-- Replace placeholder Epic/Xbox product IDs with verified IDs.
-- Add per-game adapter definitions for config/save/mod support.
-- Build a desktop UI (Tauri/Electron/.NET) on top of this core.
+- Users must own and install games through official platforms.
+- No DRM bypass, no asset redistribution.
+- Mods/scripts/DLLs should be treated as untrusted.
+- Unverified store/product IDs are blocked from install/launch redirects until verified.

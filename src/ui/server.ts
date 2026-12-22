@@ -6,9 +6,24 @@ import { LEGO_GAMES } from "../core/game-registry.js";
 import { detectAllGames, pickPrimaryAction } from "../integrations/index.js";
 import { groupByGame, pickPrimaryResult } from "../core/select.js";
 import { validateManifests } from "../core/validate.js";
+import { getDefaultSettings, loadSettings, saveSettings } from "../core/settings.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    if (chunks.reduce((n, c) => n + c.length, 0) > 1_000_000) {
+      throw new Error("Request body too large");
+    }
+  }
+  if (chunks.length === 0) return null;
+  const text = Buffer.concat(chunks).toString("utf8").trim();
+  if (!text) return null;
+  return JSON.parse(text);
+}
 
 function getUiHtmlPath(): string {
   // Works both from src/ui (ts) and dist/ui (built).
@@ -43,7 +58,14 @@ export async function buildLibraryPayload() {
   };
 }
 
-export function createServer() {
+export interface ServerOptions {
+  settingsPath?: string;
+}
+
+export function createServer(options: ServerOptions = {}) {
+  const settingsPath =
+    options.settingsPath ?? path.join(process.cwd(), ".lego-launcher", "settings.json");
+
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? "/", "http://localhost");
@@ -57,6 +79,21 @@ export function createServer() {
         const payload = await buildLibraryPayload();
         res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
         res.end(JSON.stringify(payload));
+        return;
+      }
+
+      if (req.method === "GET" && url.pathname === "/api/settings") {
+        const settings = loadSettings(settingsPath);
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ path: settingsPath, settings }));
+        return;
+      }
+
+      if (req.method === "PUT" && url.pathname === "/api/settings") {
+        const body = await readJsonBody(req);
+        const saved = saveSettings(settingsPath, (body ?? {}) as any);
+        res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ path: settingsPath, settings: saved }));
         return;
       }
 

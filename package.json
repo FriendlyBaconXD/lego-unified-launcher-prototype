@@ -1,13 +1,14 @@
 {
-  "name": "lego-unified-launcher-prototype",
-  "version": "0.1.0",
+  "name": "lego-unified-launcher",
+  "version": "0.2.0",
   "private": true,
-  "description": "Prototype for a unified launcher that integrates TT Games LEGO titles.",
+  "description": "Unified launcher for TT Games LEGO titles with Steam/Epic/Xbox detection, shared settings, and mod workflow foundations.",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-ui.mjs",
     "check": "tsc --noEmit",
-    "demo:detect": "npm run build && node dist/demo/detect.js",
+    "dev": "npm run build && node dist/ui/server.js",
+    "detect": "npm run build && node dist/demo/detect.js",
     "start": "npm run build && node dist/ui/server.js",
     "test": "npm run build && node --test dist/tests/*.test.js"
   },
