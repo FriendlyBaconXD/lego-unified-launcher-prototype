@@ -6,88 +6,245 @@
     <title>LEGO Unified Launcher Prototype</title>
     <style>
       :root { color-scheme: dark; font-family: Segoe UI, Arial, sans-serif; background: #121318; color: #f3f4f6; }
-      body { margin: 0; background: linear-gradient(180deg, #1a1d25, #121318); }
-      header { padding: 24px 32px; border-bottom: 1px solid #2a2f3a; display:flex; justify-content:space-between; align-items:center; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: linear-gradient(180deg, #1a1d25, #121318); min-height: 100vh; }
+      header { padding: 24px 32px; border-bottom: 1px solid #2a2f3a; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
       h1 { margin: 0; font-size: 28px; }
       .sub { color: #b7bfcc; margin-top: 6px; }
       .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 90px); }
       nav { border-right: 1px solid #2a2f3a; padding: 20px; }
-      nav button { display:block; width:100%; margin-bottom:10px; padding:10px 12px; background:#1f2430; color:#f3f4f6; border:1px solid #333a47; border-radius:8px; text-align:left; }
+      nav button { display:block; width:100%; margin-bottom:10px; padding:10px 12px; background:#1f2430; color:#f3f4f6; border:1px solid #333a47; border-radius:8px; text-align:left; cursor:pointer; }
       nav button.active { background:#d71920; border-color:#d71920; font-weight:600; }
       main { padding: 24px 32px; }
-      .note { background:#1f2430; border:1px solid #3a4150; padding:14px 16px; border-radius:10px; margin-bottom:20px; color:#dbe2ee; }
-      .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+      .note { background:#1f2430; border:1px solid #3a4150; padding:14px 16px; border-radius:10px; margin-bottom:20px; color:#dbe2ee; line-height:1.45; }
+      .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; }
       .card { background:#1a1f29; border:1px solid #2f3642; border-radius:12px; padding:16px; }
       .title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-      .meta { color:#aeb7c6; font-size: 13px; margin-bottom: 12px; }
+      .meta { color:#aeb7c6; font-size: 13px; margin-bottom: 10px; }
       .status { display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; margin-bottom:12px; }
       .installed { background:#12361d; color:#8ef0a7; }
-      .owned { background:#3a2f10; color:#ffd37a; }
-      .unknown { background:#2a2f3a; color:#c8d0dc; }
-      .actions { display:flex; gap:8px; flex-wrap:wrap; }
-      .primary { background:#2d7d46; border:none; color:white; padding:9px 12px; border-radius:8px; }
-      .secondary { background:#2a3140; border:1px solid #3a4354; color:white; padding:9px 12px; border-radius:8px; }
-      .warn { background:#8a5a12; }
+      .owned-not-installed { background:#3a2f10; color:#ffd37a; }
+      .not-owned, .unknown { background:#2a2f3a; color:#c8d0dc; }
+      .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+      .btn { background:#2a3140; border:1px solid #3a4354; color:white; padding:9px 12px; border-radius:8px; text-decoration:none; cursor:pointer; font-size:14px; }
+      .btn.primary { background:#2d7d46; border-color:#2d7d46; }
+      .btn.warn { background:#8a5a12; border-color:#8a5a12; }
+      .btn:disabled { opacity:.55; cursor:not-allowed; }
       small { color:#9aa4b5; display:block; margin-top:10px; line-height:1.4; }
+      .muted { color:#aeb7c6; }
+      table { width:100%; border-collapse: collapse; }
+      th, td { padding:10px 8px; border-bottom:1px solid #2f3642; text-align:left; vertical-align:top; }
+      th { color:#cdd5e3; font-size:13px; }
+      .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#2a3140; font-size:12px; margin:2px 4px 2px 0; }
+      .section-title { margin: 0 0 12px 0; font-size: 20px; }
+      .split { display:grid; grid-template-columns: 1.2fr 1fr; gap:16px; }
+      @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { border-right:none; border-bottom:1px solid #2a2f3a; } .split { grid-template-columns: 1fr; } }
+      .kbd { font-family: Consolas, monospace; background:#11151d; padding:1px 5px; border-radius:4px; border:1px solid #333a47; }
+      .error { color:#ffb4b4; }
     </style>
   </head>
   <body>
     <header>
       <div>
         <h1>LEGO Unified Launcher</h1>
-        <div class="sub">Prototype UI — one library for TT Games LEGO titles</div>
+        <div class="sub">Prototype — one library for TT Games LEGO titles (Steam/Epic/Xbox detection)</div>
       </div>
-      <div class="sub">Profile: Local User</div>
+      <div class="sub" id="generated-at">Loading…</div>
     </header>
     <div class="layout">
       <nav>
-        <button class="active">Library</button>
-        <button>Characters</button>
-        <button>Mods</button>
-        <button>Settings</button>
+        <button class="active" data-tab="library">Library</button>
+        <button data-tab="characters">Characters</button>
+        <button data-tab="mods">Mods</button>
+        <button data-tab="settings">Settings</button>
       </nav>
       <main>
         <div class="note">
-          <strong>Detection rule:</strong> Steam/Epic/Xbox integrations detect library ownership and install state.
-          If a game is owned but not installed, the primary action redirects to the platform install flow (no DRM bypass).
+          <strong>Detection rule:</strong> Steam/Epic/Xbox integrations detect library ownership/install state.
+          If a game is <strong>owned but not installed</strong>, the primary action redirects to the platform install flow.
+          Unverified platform IDs are blocked from fake install/launch redirects.
         </div>
-
-        <div class="grid">
-          <article class="card">
-            <div class="title">LEGO Star Wars: The Skywalker Saga</div>
-            <div class="meta">Steam | Detected in library</div>
-            <div class="status installed">Installed</div>
-            <div class="actions">
-              <button class="primary">Play</button>
-              <button class="secondary">Settings</button>
-              <button class="secondary">Mods</button>
-            </div>
-            <small>Launches via <code>steam://rungameid/920210</code>.</small>
-          </article>
-
-          <article class="card">
-            <div class="title">LEGO DC Super-Villains</div>
-            <div class="meta">Steam | Owned, not installed</div>
-            <div class="status owned">Owned but not installed</div>
-            <div class="actions">
-              <button class="primary warn">Install on Steam</button>
-              <button class="secondary">Store Page</button>
-            </div>
-            <small>Redirects to <code>steam://install/829110</code> so Steam handles install/auth.</small>
-          </article>
-
-          <article class="card">
-            <div class="title">LEGO Batman 3: Beyond Gotham</div>
-            <div class="meta">Xbox | Status unknown</div>
-            <div class="status unknown">Detection unavailable</div>
-            <div class="actions">
-              <button class="primary warn">Open Xbox Store</button>
-              <button class="secondary">Locate manually</button>
-            </div>
-            <small>Fallback when entitlement/install state can't be confirmed. Manual locate is allowed for already-installed copies.</small>
-          </article>
-        </div>
+        <div id="tab-library"></div>
+        <div id="tab-characters" style="display:none"></div>
+        <div id="tab-mods" style="display:none"></div>
+        <div id="tab-settings" style="display:none"></div>
       </main>
     </div>
+
+    <script>
+      const state = { payload: null, activeTab: 'library' };
+
+      const characters = [
+        { name: 'Batman', appearances: { 'lego-batman-3': 'unknown', 'lego-dc-super-villains': 'unknown' } },
+        { name: 'Luke Skywalker', appearances: { 'lego-star-wars-tss': 'unknown' } },
+        { name: 'Spider-Man', appearances: { 'lego-marvel-super-heroes': 'unknown' } },
+        { name: 'Harley Quinn', appearances: { 'lego-batman-3': 'unknown', 'lego-dc-super-villains': 'unknown' } }
+      ];
+
+      function esc(s) {
+        return String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+      }
+
+      function statusClass(state) { return state || 'unknown'; }
+      function statusLabel(state) {
+        return ({'installed':'Installed','owned-not-installed':'Owned but not installed','not-owned':'Not owned','unknown':'Unknown'})[state] || state;
+      }
+
+      function actionButton(action) {
+        if (!action || !action.url) return '<button class="btn" disabled>Unavailable</button>';
+        const cls = action.label === 'Play' ? 'btn primary' : (action.label === 'Install' ? 'btn warn' : 'btn');
+        return `<a class="${cls}" href="${esc(action.url)}">${esc(action.label)}</a>`;
+      }
+
+      function renderLibrary(payload) {
+        const warnings = (payload.validation || []).filter(v => v.level === 'warning');
+        const warningHtml = warnings.length ? `<div class="note"><strong>Config warnings:</strong><ul>${warnings.map(w => `<li>${esc(w.message)}</li>`).join('')}</ul></div>` : '';
+        const cards = payload.games.map(game => {
+          const primary = game.primary;
+          const primaryAction = primary?.action;
+          const detections = game.detections.map(d => `
+            <div style="margin-top:8px; padding-top:8px; border-top:1px solid #2a2f3a;">
+              <div class="meta" style="margin-bottom:6px;"><strong>${esc(d.platform.toUpperCase())}</strong> · ID: <span class="kbd">${esc(d.platformId)}</span> · ${esc(statusLabel(d.state))}</div>
+              <div class="actions">${actionButton(d.action)}${d.storeUrl && d.action?.url !== d.storeUrl ? `<a class="btn" href="${esc(d.storeUrl)}">Store</a>` : ''}</div>
+              <small>${esc(d.details || '')}</small>
+            </div>`).join('');
+
+          return `
+            <article class="card">
+              <div class="title">${esc(game.name)}</div>
+              <div class="meta">${esc(game.series)} · ${esc(game.releaseYear)} · Mods: ${esc(game.supportsMods)}</div>
+              ${primary ? `<div class="status ${esc(statusClass(primary.state))}">${esc(statusLabel(primary.state))}</div>` : '<div class="status unknown">Unknown</div>'}
+              <div class="actions">
+                ${actionButton(primaryAction)}
+                <button class="btn" onclick="showTab('settings')">Settings</button>
+                <button class="btn" onclick="showTab('mods')">Mods</button>
+              </div>
+              <small>${primary ? esc(primary.details || '') : 'No detection result.'}</small>
+              ${detections}
+            </article>`;
+        }).join('');
+
+        return `
+          ${warningHtml}
+          <div class="grid">${cards}</div>`;
+      }
+
+      function renderCharacters(payload) {
+        const gameNames = Object.fromEntries(payload.games.map(g => [g.id, g.name]));
+        const rows = characters.map(c => {
+          const apps = Object.entries(c.appearances).map(([gameId, status]) => `<span class="pill">${esc(gameNames[gameId] || gameId)}: ${esc(status)}</span>`).join('');
+          return `<tr><td>${esc(c.name)}</td><td>${apps || '<span class="muted">No appearances</span>'}</td><td><span class="muted">Manual / save-detected (planned)</span></td></tr>`;
+        }).join('');
+        return `
+          <h2 class="section-title">Characters (cross-game catalog)</h2>
+          <div class="note">Tracks characters per game. The launcher does <strong>not</strong> unlock characters across games; it aggregates status (unlocked/locked/DLC/modded/unknown) per title. Save parsing should be read-only and opt-in.</div>
+          <div class="card">
+            <table>
+              <thead><tr><th>Character</th><th>Appearances</th><th>Status source</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      }
+
+      function renderMods(payload) {
+        const options = payload.games.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+        return `
+          <h2 class="section-title">Mods (QuickBMS workflow)</h2>
+          <div class="split">
+            <div class="card">
+              <div class="meta">Per-game mod workflow (prototype)</div>
+              <label>Game<br><select id="mod-game" style="width:100%; margin-top:6px; padding:8px; background:#11151d; color:#fff; border:1px solid #333a47; border-radius:8px;">${options}</select></label>
+              <p class="muted">Workflow: select game → provide QuickBMS + TTGames .bms script → extract to workspace → apply mods → launch vanilla/modded.</p>
+              <div class="actions">
+                <button class="btn" id="btn-extract">Extract (planned)</button>
+                <button class="btn" id="btn-vanilla">Launch Vanilla (uses detection)</button>
+                <button class="btn" id="btn-modded">Launch Modded (planned)</button>
+              </div>
+              <small id="mod-status">No mod action run yet.</small>
+            </div>
+            <div class="card">
+              <div class="meta">Safety rules</div>
+              <ul class="muted">
+                <li>Never overwrite original game archives by default.</li>
+                <li>Use a separate mod workspace / backup.</li>
+                <li>Only reimport when the game adapter marks it safe.</li>
+                <li>Treat scripts/DLLs as untrusted.</li>
+                <li>Do not redistribute game files/assets.</li>
+              </ul>
+            </div>
+          </div>`;
+      }
+
+      function renderSettings(payload) {
+        return `
+          <h2 class="section-title">Settings (shared panel)</h2>
+          <div class="split">
+            <div class="card">
+              <div class="meta">Global defaults (prototype)</div>
+              <label><input type="checkbox" checked disabled> Use platform integrations for detection (Steam/Epic/Xbox)</label><br><br>
+              <label><input type="checkbox" checked disabled> Redirect owned-but-not-installed games to platform install flow</label><br><br>
+              <label><input type="checkbox" checked disabled> Block fake redirects for unverified platform IDs</label><br><br>
+              <label><input type="checkbox" checked disabled> Prefer installed copy when multiple platforms are detected</label>
+              <small>These are enforced by the prototype core and covered by automated tests.</small>
+            </div>
+            <div class="card">
+              <div class="meta">Validation</div>
+              <pre style="white-space:pre-wrap; margin:0; color:#dbe2ee;">${esc(JSON.stringify(payload.validation, null, 2))}</pre>
+            </div>
+          </div>`;
+      }
+
+      function showTab(tab) {
+        state.activeTab = tab;
+        for (const btn of document.querySelectorAll('nav button[data-tab]')) {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        }
+        for (const id of ['library','characters','mods','settings']) {
+          document.getElementById('tab-' + id).style.display = id === tab ? '' : 'none';
+        }
+        if (state.payload) renderActive();
+      }
+      window.showTab = showTab;
+
+      function renderActive() {
+        const p = state.payload;
+        document.getElementById('tab-library').innerHTML = renderLibrary(p);
+        document.getElementById('tab-characters').innerHTML = renderCharacters(p);
+        document.getElementById('tab-mods').innerHTML = renderMods(p);
+        document.getElementById('tab-settings').innerHTML = renderSettings(p);
+        const modBtn = document.getElementById('btn-vanilla');
+        if (modBtn) modBtn.onclick = () => {
+          const id = document.getElementById('mod-game').value;
+          const game = p.games.find(g => g.id === id);
+          const url = game?.primary?.action?.url;
+          document.getElementById('mod-status').textContent = url ? `Primary action: ${game.primary.action.label} -> ${url}` : 'No action URL available.';
+          if (url) window.location.href = url;
+        };
+        const extractBtn = document.getElementById('btn-extract');
+        if (extractBtn) extractBtn.onclick = () => {
+          document.getElementById('mod-status').textContent = 'Extraction is adapter-driven (QuickBMS + TTGames BMS). Prototype UI exposes the workflow; real extraction runs in a per-game adapter.';
+        };
+        const moddedBtn = document.getElementById('btn-modded');
+        if (moddedBtn) moddedBtn.onclick = () => {
+          document.getElementById('mod-status').textContent = 'Modded launch requires a game-specific adapter and verified reimport/override support.';
+        };
+      }
+
+      async function main() {
+        try {
+          const res = await fetch('/api/detect');
+          if (!res.ok) throw new Error('Detection API failed: ' + res.status);
+          state.payload = await res.json();
+          document.getElementById('generated-at').textContent = 'Detected: ' + new Date(state.payload.generatedAt).toLocaleString();
+          renderActive();
+        } catch (e) {
+          document.getElementById('generated-at').textContent = 'Error';
+          document.getElementById('tab-library').innerHTML = `<div class="card error">${esc(e.message)}</div>`;
+        }
+      }
+
+      document.querySelectorAll('nav button[data-tab]').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+      main();
+    </script>
   </body>
 </html>

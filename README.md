@@ -69,13 +69,16 @@ For titles that require extraction, the launcher should orchestrate user-provide
 ```bash
 npm install
 npm test
-npm run demo:detect
+npm run demo:detect   # CLI detection output
+npm run start         # launch local UI (http://127.0.0.1:4173)
 ```
 
 `npm run demo:detect` scans local Steam/Epic/Xbox signals and prints a normalized action per game:
 - `Play` when installed
 - `Install` (platform redirect) when owned but not installed
 - `Open Store` / manual locate fallback when not owned or unknown
+
+`npm run start` serves a local interface (Library / Characters / Mods / Settings) backed by the same detection core (`/api/detect`).
 
 ## Next steps
 
