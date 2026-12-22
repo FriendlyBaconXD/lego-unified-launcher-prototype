@@ -12,7 +12,27 @@ export async function detectAllGames(
   integrations: PlatformIntegration[] = createDefaultIntegrations()
 ): Promise<DetectionResult[]> {
   const batches = await Promise.all(
-    integrations.map((integration) => integration.detectGames(manifests))
+    integrations.map(async (integration) => {
+      try {
+        return await integration.detectGames(manifests);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        // Fail isolated per integration so one broken platform doesn't block others.
+        return manifests.flatMap((game) =>
+          game.platformRefs
+            .filter((ref) => ref.platform === integration.platform)
+            .map((ref) => ({
+              gameId: game.id,
+              platform: integration.platform,
+              platformId: ref.platformId,
+              state: "unknown" as const,
+              installUrl: integration.getInstallUrl(ref),
+              launchUrl: integration.getLaunchUrl(ref),
+              details: `Detection error: ${message}`
+            }))
+        );
+      }
+    })
   );
   return batches.flat();
 }

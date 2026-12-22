@@ -64,10 +64,22 @@ For titles that require extraction, the launcher should orchestrate user-provide
 4. Reimport/build modded copy only when the game adapter supports it safely.
 5. Launch vanilla or modded profile.
 
+## Run the prototype
+
+```bash
+npm install
+npm test
+npm run demo:detect
+```
+
+`npm run demo:detect` scans local Steam/Epic/Xbox signals and prints a normalized action per game:
+- `Play` when installed
+- `Install` (platform redirect) when owned but not installed
+- `Open Store` / manual locate fallback when not owned or unknown
+
 ## Next steps
 
-- Implement real Steam library detection (local manifests + Steam API where available).
-- Implement Epic manifest/catalog detection.
-- Implement Xbox/PC Game Pass detection via installed packages/store entitlements where possible.
+- Add Steam API enrichment for owned-but-not-installed detection when local manifests are insufficient.
+- Replace placeholder Epic/Xbox product IDs with verified IDs.
 - Add per-game adapter definitions for config/save/mod support.
 - Build a desktop UI (Tauri/Electron/.NET) on top of this core.

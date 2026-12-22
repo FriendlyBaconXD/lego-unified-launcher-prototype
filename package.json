@@ -5,10 +5,13 @@
   "description": "Prototype for a unified launcher that integrates TT Games LEGO titles.",
   "type": "module",
   "scripts": {
+    "build": "tsc -p tsconfig.json",
     "check": "tsc --noEmit",
-    "mock:detect": "node --loader ts-node/esm src/demo/detect.ts"
+    "demo:detect": "npm run build && node dist/demo/detect.js",
+    "test": "npm run build && node --test dist/tests/*.test.js"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "typescript": "^5.8.0"
   }
 }
