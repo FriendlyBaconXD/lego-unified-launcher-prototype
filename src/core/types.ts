@@ -12,6 +12,11 @@ export interface PlatformGameRef {
   platformId: string;
   /** Optional human-readable name from the platform. */
   platformName?: string;
+  /**
+   * True when the platform ID has been verified against the official store/platform.
+   * Placeholder IDs must not be treated as real detection targets.
+   */
+  verified?: boolean;
 }
 
 export interface GameManifest {

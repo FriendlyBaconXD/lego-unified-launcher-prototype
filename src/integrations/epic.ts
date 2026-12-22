@@ -40,6 +40,19 @@ export class EpicIntegration implements PlatformIntegration {
     for (const game of manifests) {
       const refs = game.platformRefs.filter((r) => r.platform === "epic");
       for (const ref of refs) {
+        if (ref.verified === false) {
+          results.push({
+            gameId: game.id,
+            platform: "epic",
+            platformId: ref.platformId,
+            state: "unknown",
+            storeUrl: "https://store.epicgames.com/",
+            details:
+              "Unverified Epic product ID. Replace with a verified Epic catalog/app ID before enabling install/launch detection."
+          });
+          continue;
+        }
+
         const manifest = installed.get(ref.platformId.toLowerCase());
         if (manifest) {
           results.push({

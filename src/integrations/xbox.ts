@@ -19,6 +19,19 @@ export class XboxIntegration implements PlatformIntegration {
     for (const game of manifests) {
       const refs = game.platformRefs.filter((r) => r.platform === "xbox");
       for (const ref of refs) {
+        if (ref.verified === false) {
+          results.push({
+            gameId: game.id,
+            platform: "xbox",
+            platformId: ref.platformId,
+            state: "unknown",
+            storeUrl: "https://www.xbox.com/games/store/",
+            details:
+              "Unverified Xbox product ID. Replace with a verified Microsoft Store product ID before enabling install/launch detection."
+          });
+          continue;
+        }
+
         results.push({
           gameId: game.id,
           platform: "xbox",
@@ -26,7 +39,7 @@ export class XboxIntegration implements PlatformIntegration {
           state: "unknown",
           launchUrl: this.getLaunchUrl(ref),
           installUrl: this.getInstallUrl(ref),
-          storeUrl: `https://www.xbox.com/games/store/${ref.platformId}`,
+          storeUrl: `https://www.xbox.com/games/store/${encodeURIComponent(ref.platformId)}`,
           details:
             "TODO: detect installed Xbox PC packages and redirect to Microsoft Store install when owned."
         });

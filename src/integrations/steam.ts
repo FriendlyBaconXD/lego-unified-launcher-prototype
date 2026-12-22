@@ -57,6 +57,17 @@ export class SteamIntegration implements PlatformIntegration {
     for (const game of manifests) {
       const refs = game.platformRefs.filter((r) => r.platform === "steam");
       for (const ref of refs) {
+        if (ref.verified === false) {
+          results.push({
+            gameId: game.id,
+            platform: "steam",
+            platformId: ref.platformId,
+            state: "unknown",
+            storeUrl: this.getStoreUrl(ref),
+            details: "Unverified Steam app ID. Replace with a verified Steam appid before enabling detection."
+          });
+          continue;
+        }
         const installedApp = installed.get(ref.platformId);
         if (installedApp) {
           results.push({

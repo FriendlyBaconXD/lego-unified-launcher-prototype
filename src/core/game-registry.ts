@@ -14,9 +14,11 @@ export const LEGO_GAMES: GameManifest[] = [
     series: "LEGO Star Wars",
     releaseYear: 2022,
     platformRefs: [
-      { platform: "steam", platformId: "920210" },
-      { platform: "epic", platformId: "9a3c3c7e8f0d4d2a9f2f6f0b2f0f6c1a" }, // placeholder example
-      { platform: "xbox", platformId: "9NQJ4KXK3W7L" } // placeholder example
+      { platform: "steam", platformId: "920210", verified: true },
+      // TODO: replace with verified Epic catalog/product ID before enabling real detection.
+      { platform: "epic", platformId: "9a3c3c7e8f0d4d2a9f2f6f0b2f0f6c1a", verified: false },
+      // TODO: replace with verified Microsoft Store/Xbox product ID before enabling real detection.
+      { platform: "xbox", platformId: "9NQJ4KXK3W7L", verified: false }
     ],
     supportsMods: "planned"
   },
@@ -26,7 +28,7 @@ export const LEGO_GAMES: GameManifest[] = [
     series: "LEGO Marvel",
     releaseYear: 2013,
     platformRefs: [
-      { platform: "steam", platformId: "249130" }
+      { platform: "steam", platformId: "249130", verified: true }
     ],
     supportsMods: "planned"
   },
@@ -36,7 +38,7 @@ export const LEGO_GAMES: GameManifest[] = [
     series: "LEGO Batman",
     releaseYear: 2014,
     platformRefs: [
-      { platform: "steam", platformId: "313690" }
+      { platform: "steam", platformId: "313690", verified: true }
     ],
     supportsMods: "planned"
   },
@@ -46,7 +48,7 @@ export const LEGO_GAMES: GameManifest[] = [
     series: "LEGO DC",
     releaseYear: 2018,
     platformRefs: [
-      { platform: "steam", platformId: "829110" }
+      { platform: "steam", platformId: "829110", verified: true }
     ],
     supportsMods: "planned"
   }
