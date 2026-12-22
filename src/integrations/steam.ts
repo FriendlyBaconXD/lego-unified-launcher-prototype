@@ -32,8 +32,18 @@ interface InstalledApp {
  * Required behavior: when owned-not-installed, return installUrl (steam://install/<appid>)
  * so the launcher can redirect the user to Steam's install flow.
  */
+export interface SteamIntegrationOptions {
+  /** Override Steam root path (for tests/fixtures). */
+  steamRoot?: string;
+}
+
 export class SteamIntegration implements PlatformIntegration {
   readonly platform = "steam" as const;
+  private readonly steamRootOverride?: string;
+
+  constructor(options: SteamIntegrationOptions = {}) {
+    this.steamRootOverride = options.steamRoot;
+  }
 
   async detectGames(manifests: GameManifest[]): Promise<DetectionResult[]> {
     const libraries = this.discoverLibraries();
@@ -215,6 +225,9 @@ export class SteamIntegration implements PlatformIntegration {
   }
 
   findSteamRoot(): string | undefined {
+    if (this.steamRootOverride) {
+      return fs.existsSync(this.steamRootOverride) ? this.steamRootOverride : undefined;
+    }
     const envCandidates = [
       process.env.STEAM_PATH,
       process.env.STEAMROOT,

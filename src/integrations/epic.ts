@@ -20,8 +20,18 @@ interface EpicManifest {
  *
  * Important: owned-but-not-installed titles must redirect to Epic install flow.
  */
+export interface EpicIntegrationOptions {
+  /** Override Epic manifest directory (for tests/fixtures). */
+  manifestDir?: string;
+}
+
 export class EpicIntegration implements PlatformIntegration {
   readonly platform = "epic" as const;
+  private readonly manifestDirOverride?: string;
+
+  constructor(options: EpicIntegrationOptions = {}) {
+    this.manifestDirOverride = options.manifestDir;
+  }
 
   async detectGames(manifests: GameManifest[]): Promise<DetectionResult[]> {
     const installed = this.discoverInstalledManifests();
@@ -102,6 +112,7 @@ export class EpicIntegration implements PlatformIntegration {
   }
 
   private getManifestDir(): string | undefined {
+    if (this.manifestDirOverride) return this.manifestDirOverride;
     const programData = process.env.ProgramData || "C:\\ProgramData";
     return path.join(programData, "Epic", "EpicGamesLauncher", "Data", "Manifests");
   }
