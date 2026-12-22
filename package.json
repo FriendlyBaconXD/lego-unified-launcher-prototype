@@ -1,0 +1,14 @@
+{
+  "name": "lego-unified-launcher-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototype for a unified launcher that integrates TT Games LEGO titles.",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "mock:detect": "node --loader ts-node/esm src/demo/detect.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}

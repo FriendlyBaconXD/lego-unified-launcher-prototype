@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LEGO Unified Launcher Prototype</title>
+    <style>
+      :root { color-scheme: dark; font-family: Segoe UI, Arial, sans-serif; background: #121318; color: #f3f4f6; }
+      body { margin: 0; background: linear-gradient(180deg, #1a1d25, #121318); }
+      header { padding: 24px 32px; border-bottom: 1px solid #2a2f3a; display:flex; justify-content:space-between; align-items:center; }
+      h1 { margin: 0; font-size: 28px; }
+      .sub { color: #b7bfcc; margin-top: 6px; }
+      .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 90px); }
+      nav { border-right: 1px solid #2a2f3a; padding: 20px; }
+      nav button { display:block; width:100%; margin-bottom:10px; padding:10px 12px; background:#1f2430; color:#f3f4f6; border:1px solid #333a47; border-radius:8px; text-align:left; }
+      nav button.active { background:#d71920; border-color:#d71920; font-weight:600; }
+      main { padding: 24px 32px; }
+      .note { background:#1f2430; border:1px solid #3a4150; padding:14px 16px; border-radius:10px; margin-bottom:20px; color:#dbe2ee; }
+      .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+      .card { background:#1a1f29; border:1px solid #2f3642; border-radius:12px; padding:16px; }
+      .title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+      .meta { color:#aeb7c6; font-size: 13px; margin-bottom: 12px; }
+      .status { display:inline-block; padding:4px 8px; border-radius:999px; font-size:12px; margin-bottom:12px; }
+      .installed { background:#12361d; color:#8ef0a7; }
+      .owned { background:#3a2f10; color:#ffd37a; }
+      .unknown { background:#2a2f3a; color:#c8d0dc; }
+      .actions { display:flex; gap:8px; flex-wrap:wrap; }
+      .primary { background:#2d7d46; border:none; color:white; padding:9px 12px; border-radius:8px; }
+      .secondary { background:#2a3140; border:1px solid #3a4354; color:white; padding:9px 12px; border-radius:8px; }
+      .warn { background:#8a5a12; }
+      small { color:#9aa4b5; display:block; margin-top:10px; line-height:1.4; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>LEGO Unified Launcher</h1>
+        <div class="sub">Prototype UI — one library for TT Games LEGO titles</div>
+      </div>
+      <div class="sub">Profile: Local User</div>
+    </header>
+    <div class="layout">
+      <nav>
+        <button class="active">Library</button>
+        <button>Characters</button>
+        <button>Mods</button>
+        <button>Settings</button>
+      </nav>
+      <main>
+        <div class="note">
+          <strong>Detection rule:</strong> Steam/Epic/Xbox integrations detect library ownership and install state.
+          If a game is owned but not installed, the primary action redirects to the platform install flow (no DRM bypass).
+        </div>
+
+        <div class="grid">
+          <article class="card">
+            <div class="title">LEGO Star Wars: The Skywalker Saga</div>
+            <div class="meta">Steam | Detected in library</div>
+            <div class="status installed">Installed</div>
+            <div class="actions">
+              <button class="primary">Play</button>
+              <button class="secondary">Settings</button>
+              <button class="secondary">Mods</button>
+            </div>
+            <small>Launches via <code>steam://rungameid/920210</code>.</small>
+          </article>
+
+          <article class="card">
+            <div class="title">LEGO DC Super-Villains</div>
+            <div class="meta">Steam | Owned, not installed</div>
+            <div class="status owned">Owned but not installed</div>
+            <div class="actions">
+              <button class="primary warn">Install on Steam</button>
+              <button class="secondary">Store Page</button>
+            </div>
+            <small>Redirects to <code>steam://install/829110</code> so Steam handles install/auth.</small>
+          </article>
+
+          <article class="card">
+            <div class="title">LEGO Batman 3: Beyond Gotham</div>
+            <div class="meta">Xbox | Status unknown</div>
+            <div class="status unknown">Detection unavailable</div>
+            <div class="actions">
+              <button class="primary warn">Open Xbox Store</button>
+              <button class="secondary">Locate manually</button>
+            </div>
+            <small>Fallback when entitlement/install state can't be confirmed. Manual locate is allowed for already-installed copies.</small>
+          </article>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
